@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الهيكل الوظيفي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F1F3F7;
+    --paper:#FFFFFF;
+    --ink:#19212F;
+    --muted:#6B7688;
+    --line:#C4CBD6;
+    --gold:#C9A227;
+    --gold-dark:#A5811A;
+    --danger:#B3462C;
+    --t0:#1F2A44;
+    --t1:#2E4374;
+    --t2:#48628E;
+    --t3:#7C93B5;
+    --t4:#A9B8CE;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Tajawal',sans-serif;
+    min-height:100vh;
+  }
+  header{
+    padding:28px 32px 18px;
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:14px;
+    border-bottom:1px solid #E2E6ED;
+    background:var(--paper);
+  }
+  header h1{
+    font-family:'Cairo',sans-serif;
+    font-weight:800;
+    font-size:26px;
+    margin:0 0 4px;
+    letter-spacing:.2px;
+  }
+  header p{
+    margin:0;
+    color:var(--muted);
+    font-size:13.5px;
+  }
+  .actions{display:flex;gap:10px;align-items:center;}
+  .btn{
+    font-family:'Tajawal',sans-serif;
+    font-size:13.5px;
+    font-weight:500;
+    border:none;
+    border-radius:8px;
+    padding:9px 16px;
+    cursor:pointer;
+    transition:transform .12s ease, filter .12s ease;
+  }
+  .btn:active{transform:scale(.96);}
+  .btn-ghost{
+    background:transparent;
+    color:var(--muted);
+    border:1px solid #D6DBE3;
+  }
+  .btn-ghost:hover{border-color:var(--danger);color:var(--danger);}
+  #status{
+    font-size:12.5px;
+    color:var(--muted);
+    min-width:70px;
+    text-align:center;
+    opacity:0;
+    transition:opacity .3s ease;
+  }
+  #status.show{opacity:1;}
+  main{
+    padding:40px 20px 100px;
+    overflow-x:auto;
+  }
+  .tree-wrap{
+    display:flex;
+    justify-content:center;
+    min-width:fit-content;
+  }
+  .tree, .tree ul{
+    padding-top:22px;
+    position:relative;
+    display:flex;
+    justify-content:center;
+  }
+  .tree ul{margin:0;padding-left:0;}
+  .tree li{
+    list-style:none;
+    text-align:center;
+    position:relative;
+    padding:22px 14px 0 14px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+  .tree > li{padding-top:0;}
+  .tree li::before, .tree li::after{
+    content:'';
+    position:absolute;
+    top:0;
+    right:50%;
+    border-top:2px solid var(--line);
+    width:50%;
+    height:22px;
+  }
+  .tree li::after{right:auto;left:50%;border-left:2px solid var(--line);}
+  .tree li:only-child::after, .tree li:only-child::before{display:none;}
+  .tree li:only-child{padding-top:0;}
+  .tree li:first-child::before{border:0 none;}
+  .tree li:last-child::after{border:0 none;}
+  .tree li:last-child::before{border-right:2px solid var(--line);border-radius:0 6px 0 0;}
+  .tree li:first-child::after{border-radius:6px 0 0 0;}
+  .tree ul::before{
+    content:'';
+    position:absolute;
+    top:0;
+    right:50%;
+    border-right:2px solid var(--line);
+    width:0;
+    height:22px;
+  }
+  .tree > ul::before{display:none;}
+  .node-box{
+    position:relative;
+    display:inline-flex;
+    flex-direction:column;
+    gap:3px;
+    min-width:150px;
+    max-width:220px;
+    padding:12px 16px;
+    border-radius:10px;
+    color:#fff;
+    box-shadow:0 3px 10px rgba(20,25,40,.12);
+    cursor:default;
+  }
+  .node-box .name{
+    font-family:'Cairo',sans-serif;
+    font-weight:700;
+    font-size:14.5px;
+    outline:none;
+    word-break:break-word;
+  }
+  .node-box .title{
+    font-size:12px;
+    opacity:.85;
+    outline:none;
+    word-break:break-word;
+  }
+  .node-box[contenteditable]:focus, .node-box .name:focus, .node-box .title:focus{
+    box-shadow:0 0 0 2px var(--gold) inset;
+    border-radius:4px;
+  }
+  .depth-0{background:var(--t0);}
+  .depth-1{background:var(--t1);}
+  .depth-2{background:var(--t2);}
+  .depth-3{background:var(--t3);}
+  .depth-4{background:var(--t4); color:#1B2430;}
+  .depth-4 .title{color:#3A4658;}
+  .node-toolbar{
+    display:flex;
+    gap:6px;
+    justify-content:center;
+    margin-top:8px;
+    opacity:0;
+    transition:opacity .15s ease;
+  }
+  li:hover > .node-toolbar{opacity:1;}
+  .mini-btn{
+    font-family:'Tajawal',sans-serif;
+    font-size:11.5px;
+    border:none;
+    border-radius:6px;
+    padding:4px 9px;
+    cursor:pointer;
+    background:var(--gold);
+    color:#3A2B00;
+    font-weight:700;
+  }
+  .mini-btn.del{background:transparent;color:var(--danger);border:1px solid var(--danger);}
+  .mini-btn:hover{filter:brightness(1.08);}
+  .empty-hint{
+    text-align:center;
+    color:var(--muted);
+    font-size:13px;
+    margin-top:6px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>الهيكل الوظيفي</h1>
+    <p>اضغط على الاسم أو المسمى للتعديل. مرّر فوق أي مربّع لإضافة تابعين له أو حذفه.</p>
+  </div>
+  <div class="actions">
+    <span id="status">تم الحفظ</span>
+    <button class="btn btn-ghost" id="resetBtn">مسح الكل والبدء من جديد</button>
+  </div>
+</header>
+
+<main>
+  <div class="tree-wrap">
+    <ul class="tree" id="treeRoot"></ul>
+  </div>
+</main>
+
+<script>
+const STORAGE_KEY = 'org-chart-tree-v1';
+let root = null;
+let statusTimer = null;
+
+function uid(){
+  return 'n-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,8);
+}
+
+function defaultTree(){
+  return { id: uid(), name: 'المدير العام', title: 'الإدارة العليا', children: [] };
+}
+
+function findNode(node, id){
+  if(node.id === id) return node;
+  for(const c of node.children){
+    const r = findNode(c, id);
+    if(r) return r;
+  }
+  return null;
+}
+
+function findParent(node, id, parent=null){
+  if(node.id === id) return parent;
+  for(const c of node.children){
+    const r = findParent(c, id, node);
+    if(r !== undefined && r !== null) return r;
+  }
+  return null;
+}
+
+function addChild(parentId){
+  const parent = findNode(root, parentId);
+  if(!parent) return;
+  parent.children.push({ id: uid(), name: 'مسمى جديد', title: 'اضغط للتعديل', children: [] });
+  render();
+  save();
+}
+
+function deleteNode(id){
+  if(id === root.id) return;
+  const parent = findParent(root, id);
+  if(!parent) return;
+  if(!confirm('حذف هذا المربع وكل ما تحته من تابعين؟')) return;
+  parent.children = parent.children.filter(c => c.id !== id);
+  render();
+  save();
+}
+
+function updateField(id, field, value){
+  const node = findNode(root, id);
+  if(!node) return;
+  node[field] = value.trim() || (field === 'name' ? 'بدون اسم' : '');
+  save();
+}
+
+function buildNodeLi(node, depth){
+  const li = document.createElement('li');
+
+  const box = document.createElement('div');
+  box.className = 'node-box depth-' + Math.min(depth, 4);
+
+  const name = document.createElement('div');
+  name.className = 'name';
+  name.contentEditable = 'true';
+  name.textContent = node.name;
+  name.addEventListener('blur', () => updateField(node.id, 'name', name.textContent));
+  name.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); name.blur(); }});
+
+  const title = document.createElement('div');
+  title.className = 'title';
+  title.contentEditable = 'true';
+  title.textContent = node.title;
+  title.addEventListener('blur', () => updateField(node.id, 'title', title.textContent));
+  title.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); title.blur(); }});
+
+  box.appendChild(name);
+  box.appendChild(title);
+  li.appendChild(box);
+
+  const toolbar = document.createElement('div');
+  toolbar.className = 'node-toolbar';
+
+  const addBtn = document.createElement('button');
+  addBtn.className = 'mini-btn';
+  addBtn.textContent = '+ إضافة تابع';
+  addBtn.addEventListener('click', () => addChild(node.id));
+  toolbar.appendChild(addBtn);
+
+  if(node.id !== root.id){
+    const delBtn = document.createElement('button');
+    delBtn.className = 'mini-btn del';
+    delBtn.textContent = 'حذف';
+    delBtn.addEventListener('click', () => deleteNode(node.id));
+    toolbar.appendChild(delBtn);
+  }
+
+  li.appendChild(toolbar);
+
+  if(node.children && node.children.length){
+    const ul = document.createElement('ul');
+    node.children.forEach(child => ul.appendChild(buildNodeLi(child, depth + 1)));
+    li.appendChild(ul);
+  }
+
+  return li;
+}
+
+function render(){
+  const treeRoot = document.getElementById('treeRoot');
+  treeRoot.innerHTML = '';
+  treeRoot.appendChild(buildNodeLi(root, 0));
+}
+
+function showStatus(text){
+  const el = document.getElementById('status');
+  el.textContent = text;
+  el.classList.add('show');
+  clearTimeout(statusTimer);
+  statusTimer = setTimeout(() => el.classList.remove('show'), 1400);
+}
+
+async function save(){
+  try{
+    await window.storage.set(STORAGE_KEY, JSON.stringify(root), false);
+    showStatus('تم الحفظ');
+  }catch(err){
+    console.error('Storage save error:', err);
+    showStatus('تعذّر الحفظ');
+  }
+}
+
+async function load(){
+  try{
+    const result = await window.storage.get(STORAGE_KEY, false);
+    if(result && result.value){
+      root = JSON.parse(result.value);
+    }else{
+      root = defaultTree();
+    }
+  }catch(err){
+    root = defaultTree();
+  }
+  render();
+}
+
+document.getElementById('resetBtn').addEventListener('click', async () => {
+  if(!confirm('سيتم حذف الهيكل الحالي بالكامل والبدء من جديد. هل أنت متأكد؟')) return;
+  root = defaultTree();
+  render();
+  await save();
+});
+
+load();
+</script>
+</body>
+</html>
